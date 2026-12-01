@@ -19,6 +19,32 @@ def seed(conn):
             "INSERT INTO admission_passes(code,show_group,holder) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
             [("PASS-R1", "GRP-RED", "VIS-ORI"), ("PASS-R2", "GRP-RED", "VIS-ESC")],
         )
+        # A finished session whose tickets and check-ins teach the reminder
+        # model: a companion who scanned after opening counts as missing then.
+        cursor.executemany(
+            "INSERT INTO show_groups(code,programme,gate,starts_at,capacity) VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            [("GRP-PAST", "Paper bridges opening", "GATE-EAST", "2026-11-24T10:00:00+08:00", 4)],
+        )
+        cursor.executemany(
+            "INSERT INTO attendees(code,show_group,name,origin,contact_suffix,escort) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            [
+                ("VIS-PAST-ESC", "GRP-PAST", "Xu Nie", "North Studio", "7856", None),
+                ("VIS-PAST-LEAD", "GRP-PAST", "Qin Bai", "South Studio", "2214", None),
+                ("VIS-PAST-GUEST", "GRP-PAST", "Qin Bai", "South Studio", "2214", "VIS-PAST-LEAD"),
+            ],
+        )
+        cursor.executemany(
+            "INSERT INTO admission_passes(code,show_group,holder) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
+            [("PASS-PAST-ESC", "GRP-PAST", "VIS-PAST-ESC"), ("PASS-PAST-LEAD", "GRP-PAST", "VIS-PAST-LEAD")],
+        )
+        cursor.executemany(
+            "INSERT INTO gate_entries(pass,attendee,gate,scanned_at,scanner) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            [
+                ("PASS-PAST-ESC", "VIS-PAST-ESC", "GATE-EAST", "2026-11-24T10:04:00+08:00", "seed"),
+                ("PASS-PAST-LEAD", "VIS-PAST-LEAD", "GATE-EAST", "2026-11-24T09:56:00+08:00", "seed"),
+            ],
+        )
+
         corpus = []
         for index in range(40):
             truth = index < 20
